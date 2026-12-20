@@ -1,10 +1,14 @@
 """Runs each lab against this machine: setup as root, every check must fail first, then the solution commands
 (as student, or root for sudo steps) and every check must pass. Needs a 'student' user; run as root."""
 import json, re, subprocess, sys
-labs = json.load(open("/home/claude/browser-lab/labs/labs-2-6.json"))
+labs = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/browser-lab/labs/labs-2-6.json"))
 def run(cmd, root=False):
-    if root: return subprocess.run(["sh", "-c", cmd], cwd="/home/student", capture_output=True, text=True)
-    return subprocess.run(["su", "-s", "/bin/bash", "student", "-c", f"cd ~ && {cmd}"], capture_output=True, text=True)
+    # Like the lab helper: the script is a file, so pgrep -f / pkill -f never match the script itself.
+    if root:
+        open("/tmp/labtest.sh", "w").write(cmd)
+        return subprocess.run(["timeout", "20", "sh", "/tmp/labtest.sh"], cwd="/home/student", capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    open("/tmp/labtest-student.sh", "w").write(cmd)
+    return subprocess.run(["timeout", "20", "su", "-s", "/bin/bash", "student", "-c", "cd ~ && bash /tmp/labtest-student.sh"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
 def check(c):
     t = c["type"]
     if t == "script": return run(c["script"], root=True).returncode == 0
@@ -17,7 +21,7 @@ def check(c):
     return None
 bad = 0
 for lab in labs:
-    subprocess.run("rm -rf /home/student/* /home/student/.[!.]* /srv/team /srv/drop; userdel -r alice 2>/dev/null; userdel -r bob 2>/dev/null; groupdel team 2>/dev/null; true", shell=True)
+    subprocess.run("pkill -u student 2>/dev/null; sleep 0.5; rm -rf /home/student/* /home/student/.[!.]* /srv/team /srv/drop /etc/opensprig-test /etc/sudoers.d/developers; for u in alice bob maria tom olduser; do userdel -r $u 2>/dev/null; done; for g in team developers tom maria olduser alice bob; do groupdel $g 2>/dev/null; done; true", shell=True)
     r = run(lab["setup"], root=True)
     if r.returncode: print("SETUP FAILED", lab["title"], r.stderr); bad += 1; continue
     tasks = [t for t in lab["tasks"] if t.get("kind") is None]
