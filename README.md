@@ -9,7 +9,7 @@ The Linux machine that boots in the learner's browser in OpenSprig "Linux in the
 - **Not possible in a browser machine:** systemd, SELinux, real networking, containers. Those labs run on the
   learner's own VMs with the OpenSprig lab kit.
 - **Build and publish:** every push to `main` runs `build.sh` in GitHub Actions and publishes the result to GitHub
-  Pages: `https://opensprig.github.io/browser-lab/alpine/` (`rootfs.json`, `rootfs-flat/`, `seabios.bin`,
+  Pages: `https://opensprig.github.io/browser-lab-linux/alpine/` (`rootfs.json`, `rootfs-flat/`, `seabios.bin`,
   `vgabios.bin`, `version.json`). The learning portal's environment "Linux in the browser" points there.
 - **Keep v86 in step:** `V86_REF` in `build.sh` must match the v86 engine version bundled in the learning portal
   (`package.json` → `v86`).

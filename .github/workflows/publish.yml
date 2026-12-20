@@ -1,4 +1,4 @@
-# Builds the lab image and publishes it to GitHub Pages at https://opensprig.github.io/browser-lab/alpine/
+# Builds the lab image and publishes it to GitHub Pages at https://opensprig.github.io/browser-lab-linux/alpine/
 # (GitHub Pages sends "Access-Control-Allow-Origin: *", so the learning portal can load it).
 name: Build and publish the lab image
 on:
