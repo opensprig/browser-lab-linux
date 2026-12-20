@@ -17,6 +17,12 @@ docker create --platform linux/386 --name opensprig-lab-export opensprig-lab-alp
 docker export opensprig-lab-export -o "$WORK/rootfs.tar"
 docker rm opensprig-lab-export >/dev/null
 tar -f "$WORK/rootfs.tar" --delete ".dockerenv" 2>/dev/null || true
+# Docker manages /etc/hostname and /etc/hosts inside containers, so the exported copies are empty: put ours back.
+tar -f "$WORK/rootfs.tar" --delete "etc/hostname" "etc/hosts" 2>/dev/null || true
+mkdir -p "$WORK/fix/etc"
+echo "opensprig-lab" > "$WORK/fix/etc/hostname"
+printf '127.0.0.1\topensprig-lab localhost\n::1\t\tlocalhost\n' > "$WORK/fix/etc/hosts"
+tar -f "$WORK/rootfs.tar" -r -C "$WORK/fix" --owner=0 --group=0 etc/hostname etc/hosts
 
 echo "==> Fetching the v86 tools and BIOS ($V86_REF)"
 git clone --quiet https://github.com/copy/v86.git "$WORK/v86"

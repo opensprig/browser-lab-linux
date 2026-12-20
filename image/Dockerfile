@@ -23,11 +23,14 @@ RUN adduser -D -s /bin/bash student \
 RUN sed -i 's/^tty[0-9].*$//' /etc/inittab \
  && echo 'ttyS0::respawn:/sbin/agetty --autologin student --noclear -L 115200 ttyS0 vt100' >> /etc/inittab \
  && echo 'opensprig-lab' > /etc/hostname \
+ && echo 'hostname="opensprig-lab"' > /etc/conf.d/hostname \
  && rc-update add devfs sysinit && rc-update add procfs sysinit && rc-update add sysfs sysinit \
  && rc-update add hostname boot && rc-update add bootmisc boot
 
 COPY motd /etc/motd
 COPY bashrc /home/student/.bashrc
+# The console logs in with a login shell, which reads .bash_profile, not .bashrc.
+RUN printf '[ -f ~/.bashrc ] && . ~/.bashrc\n' > /home/student/.bash_profile
 # Starter files for the labs (Linux basics: practice/).
 COPY home/ /home/student/
 RUN chown -R student:student /home/student
