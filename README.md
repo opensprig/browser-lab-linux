@@ -26,3 +26,5 @@ The Linux machine that boots in the learner's browser in OpenSprig "Linux in the
   `DONE <id> <exit code> <base64 output>` back; this powers command checks and per-lab setup scripts. Learners'
   terminal is ttyS0 and never sees it. The build checks the helper answers (as root) before saving the machine, and
   the portal enables the second port (`uart1`) so the saved machine restores.
+- **Second terminal:** `ttyS2` has its own automatic login as `student` (from `/etc/inittab`); the portal shows it as
+  Terminal 2 (`uart2`). The saved machine is made with `uart1` and `uart2`, so the portal enables both.

@@ -25,6 +25,8 @@ const emulator = new V86({
   // Second serial port for the lab helper (checks and setup scripts). The portal enables it too: the saved state
   // only restores into a machine that has it.
   uart1: true,
+  // Third serial port: the learner's second terminal (Terminal 2), a second login as student.
+  uart2: true,
   cmdline: CMDLINE,
   autostart: true,
   disable_keyboard: true,

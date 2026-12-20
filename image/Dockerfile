@@ -24,6 +24,7 @@ RUN adduser -D -s /bin/bash student \
 RUN sed -i 's/^tty[0-9].*$//' /etc/inittab \
  && echo 'ttyS0::respawn:/sbin/agetty --autologin student --noclear -L 115200 ttyS0 vt100' >> /etc/inittab \
  && echo 'ttyS1::respawn:/usr/local/sbin/lab-helper' >> /etc/inittab \
+ && echo 'ttyS2::respawn:/sbin/agetty --autologin student --noclear -L 115200 ttyS2 vt100' >> /etc/inittab \
  && echo 'opensprig-lab' > /etc/hostname \
  && echo 'hostname="opensprig-lab"' > /etc/conf.d/hostname \
  && rc-update add devfs sysinit && rc-update add procfs sysinit && rc-update add sysfs sysinit \
