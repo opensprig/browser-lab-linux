@@ -29,8 +29,13 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           node make-state.mjs dist 128 state-128m.bin
-          zstd -19 -T0 -q --rm state-128m.bin -o dist/state-128m.bin.zst
-          ls -la dist/state-128m.bin.zst
+          zstd -19 -T0 -q --rm state-128m.bin -o state.zst
+          # Each build's state gets its own name (browsers cache files for a while), and state.json, which the portal
+          # reads fresh every time, says which file belongs to this build and the memory it was made for.
+          name="state-128m-$(sha256sum state.zst | cut -c1-12).bin.zst"
+          mv state.zst "dist/$name"
+          printf '{"file":"%s","memory_mb":128,"built":"%s"}\n' "$name" "$(date -u +%FT%TZ)" > dist/state.json
+          cat dist/state.json
       - name: Site
         run: |
           mkdir -p site/alpine

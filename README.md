@@ -16,7 +16,8 @@ The Linux machine that boots in the learner's browser in OpenSprig "Linux in the
 - **Change the image:** edit `image/Dockerfile` or the files in `image/home/`, push, wait for the action. Learners get
   the new image the next time they open a lab; recorded lab progress is not affected.
 - **Fast start:** after building the image, the action boots it once in v86 under Node (`make-state.mjs`), waits for
-  the shell prompt and saves the machine as `state-128m.bin.zst` (zstd). The portal restores it (environment setting
-  "Fast-start file") so labs reach the prompt in seconds, then sets the machine's clock with `sudo -n /bin/date -s`
+  the shell prompt and saves the machine as `state-128m-<hash>.bin.zst` (zstd) and writes `state.json` naming that file and its
+  memory size. The portal (environment setting "Fast-start file" = `state.json`) reads `state.json` fresh each time,
+  restores the named file only when the memory matches, so labs reach the prompt in seconds, then sets the machine's clock with `sudo -n /bin/date -s`
   (allowed without a password by `/etc/sudoers.d/zz-clock`; sudo uses the last matching rule, so it must sort after `student`). The file is made for 128 MB of memory: change the
   environment's memory and this file together. If the step fails the image is still published and labs boot normally.
