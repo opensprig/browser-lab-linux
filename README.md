@@ -28,3 +28,8 @@ The Linux machine that boots in the learner's browser in OpenSprig "Linux in the
   the portal enables the second port (`uart1`) so the saved machine restores.
 - **Second terminal:** `ttyS2` has its own automatic login as `student` (from `/etc/inittab`); the portal shows it as
   Terminal 2 (`uart2`). The saved machine is made with `uart1` and `uart2`, so the portal enables both.
+
+## Lab content
+
+The labs that run on this machine (steps, setup scripts, checks, solutions and their tests) are kept in the private
+repo `opensprig/browser-lab-linux-content`. This repo only builds and publishes the machine.
