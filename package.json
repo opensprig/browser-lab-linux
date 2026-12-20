@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Tools to build the OpenSprig browser lab image",
+  "dependencies": { "v86": "0.5.473" }
+}

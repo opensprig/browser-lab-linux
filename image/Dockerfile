@@ -18,7 +18,8 @@ RUN echo 'features="base virtio 9p"' > /etc/mkinitfs/mkinitfs.conf \
 RUN adduser -D -s /bin/bash student \
  && echo "student:student" | chpasswd \
  && echo "root:opensprig" | chpasswd \
- && echo "student ALL=(ALL) ALL" > /etc/sudoers.d/student && chmod 0440 /etc/sudoers.d/student
+ && echo "student ALL=(ALL) ALL" > /etc/sudoers.d/student && chmod 0440 /etc/sudoers.d/student \
+ && echo "student ALL=(root) NOPASSWD: /bin/date -s *" > /etc/sudoers.d/clock && chmod 0440 /etc/sudoers.d/clock
 
 RUN sed -i 's/^tty[0-9].*$//' /etc/inittab \
  && echo 'ttyS0::respawn:/sbin/agetty --autologin student --noclear -L 115200 ttyS0 vt100' >> /etc/inittab \
