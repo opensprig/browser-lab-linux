@@ -3,7 +3,7 @@
 FROM i386/alpine:3.20
 
 RUN apk add --no-cache \
-      linux-virt openrc mkinitfs \
+      linux-virt linux-firmware-none openrc alpine-base agetty mkinitfs \
       bash bash-completion coreutils util-linux util-linux-login shadow sudo \
       nano vim less man-pages mandoc file findutils grep sed gawk tar gzip xz \
       procps psmisc iproute2 tree acl attr \
@@ -11,7 +11,7 @@ RUN apk add --no-cache \
 
 # Boot from the 9p filesystem: the initramfs needs the virtio and 9p modules.
 RUN echo 'features="base virtio 9p"' > /etc/mkinitfs/mkinitfs.conf \
- && mkinitfs -n -o /boot/initramfs-virt "$(ls /lib/modules)"
+ && mkinitfs -F "base virtio 9p" "$(cat /usr/share/kernel/virt/kernel.release)"
 
 # The learner: user "student" (password "student"), allowed to use sudo, logged in automatically on the serial
 # console that the lab terminal shows.
