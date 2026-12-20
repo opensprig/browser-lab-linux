@@ -1,0 +1,42 @@
+# Builds the lab image and publishes it to GitHub Pages at https://opensprig.github.io/browser-lab/alpine/
+# (GitHub Pages sends "Access-Control-Allow-Origin: *", so the learning portal can load it).
+name: Build and publish the lab image
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: pip install --quiet zstandard
+      - name: Build
+        run: ./build.sh
+      - name: Site
+        run: |
+          mkdir -p site/alpine
+          cp -r dist/* site/alpine/
+          echo "{\"built\":\"$(date -u +%FT%TZ)\",\"commit\":\"$GITHUB_SHA\"}" > site/alpine/version.json
+          echo '<!doctype html><title>OpenSprig browser lab image</title><p>Files for OpenSprig "Linux in the browser" labs. Learners use them from <a href="https://learning.opensprig.com">learning.opensprig.com</a>.</p>' > site/index.html
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

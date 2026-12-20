@@ -1,0 +1,33 @@
+# OpenSprig "Linux in the browser" lab image: Alpine Linux (32-bit x86) booted by v86 from a 9p root filesystem.
+# Built by build.sh (GitHub Actions publishes it to GitHub Pages). Keep it small: learners download it on demand.
+FROM i386/alpine:3.20
+
+RUN apk add --no-cache \
+      linux-virt openrc mkinitfs \
+      bash bash-completion coreutils util-linux util-linux-login shadow sudo \
+      nano vim less man-pages mandoc file findutils grep sed gawk tar gzip xz \
+      procps psmisc iproute2 tree acl attr \
+ && rm -rf /var/cache/apk/*
+
+# Boot from the 9p filesystem: the initramfs needs the virtio and 9p modules.
+RUN echo 'features="base virtio 9p"' > /etc/mkinitfs/mkinitfs.conf \
+ && mkinitfs -n -o /boot/initramfs-virt "$(ls /lib/modules)"
+
+# The learner: user "student" (password "student"), allowed to use sudo, logged in automatically on the serial
+# console that the lab terminal shows.
+RUN adduser -D -s /bin/bash student \
+ && echo "student:student" | chpasswd \
+ && echo "root:opensprig" | chpasswd \
+ && echo "student ALL=(ALL) ALL" > /etc/sudoers.d/student && chmod 0440 /etc/sudoers.d/student
+
+RUN sed -i 's/^tty[0-9].*$//' /etc/inittab \
+ && echo 'ttyS0::respawn:/sbin/agetty --autologin student --noclear -L 115200 ttyS0 vt100' >> /etc/inittab \
+ && echo 'opensprig-lab' > /etc/hostname \
+ && rc-update add devfs sysinit && rc-update add procfs sysinit && rc-update add sysfs sysinit \
+ && rc-update add hostname boot && rc-update add bootmisc boot
+
+COPY motd /etc/motd
+COPY bashrc /home/student/.bashrc
+# Starter files for the labs (Linux basics: practice/).
+COPY home/ /home/student/
+RUN chown -R student:student /home/student

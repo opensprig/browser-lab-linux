@@ -1,0 +1,17 @@
+# OpenSprig browser lab image
+
+The Linux machine that boots in the learner's browser in OpenSprig "Linux in the browser" labs
+(learning.opensprig.com), run by [v86](https://github.com/copy/v86) (BSD-2-Clause).
+
+- **What it is:** Alpine Linux 3.20 (32-bit x86) with bash, coreutils, shadow (`useradd`, `usermod`), sudo, nano, vim,
+  less, grep/sed/awk, man pages, procps, ACL tools. User `student` (password `student`, sudo allowed) is logged in
+  on the lab terminal. Starter files for the labs are in `image/home/` (they end up in `/home/student`).
+- **Not possible in a browser machine:** systemd, SELinux, real networking, containers. Those labs run on the
+  learner's own VMs with the OpenSprig lab kit.
+- **Build and publish:** every push to `main` runs `build.sh` in GitHub Actions and publishes the result to GitHub
+  Pages: `https://opensprig.github.io/browser-lab/alpine/` (`rootfs.json`, `rootfs-flat/`, `seabios.bin`,
+  `vgabios.bin`, `version.json`). The learning portal's environment "Linux in the browser" points there.
+- **Keep v86 in step:** `V86_REF` in `build.sh` must match the v86 engine version bundled in the learning portal
+  (`package.json` → `v86`).
+- **Change the image:** edit `image/Dockerfile` or the files in `image/home/`, push, wait for the action. Learners get
+  the new image the next time they open a lab; recorded lab progress is not affected.
