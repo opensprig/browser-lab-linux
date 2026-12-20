@@ -21,3 +21,8 @@ The Linux machine that boots in the learner's browser in OpenSprig "Linux in the
   restores the named file only when the memory matches, so labs reach the prompt in seconds, then sets the machine's clock with `sudo -n /bin/date -s`
   (allowed without a password by `/etc/sudoers.d/zz-clock`; sudo uses the last matching rule, so it must sort after `student`). The file is made for 128 MB of memory: change the
   environment's memory and this file together. If the step fails the image is still published and labs boot normally.
+- **Lab helper:** `/usr/local/sbin/lab-helper` (from `image/lab-helper.sh`) runs as root on the second serial port
+  (ttyS1, from `/etc/inittab`). The portal sends `RUN <id> <seconds> <base64 script>` and gets
+  `DONE <id> <exit code> <base64 output>` back; this powers command checks and per-lab setup scripts. Learners'
+  terminal is ttyS0 and never sees it. The build checks the helper answers (as root) before saving the machine, and
+  the portal enables the second port (`uart1`) so the saved machine restores.

@@ -22,6 +22,9 @@ const emulator = new V86({
   vga_bios: { url: path.join(dist, "vgabios.bin") },
   filesystem: { baseurl: path.join(dist, "rootfs-flat") + "/", basefs: path.join(dist, "rootfs.json") },
   bzimage_initrd_from_filesystem: true,
+  // Second serial port for the lab helper (checks and setup scripts). The portal enables it too: the saved state
+  // only restores into a machine that has it.
+  uart1: true,
   cmdline: CMDLINE,
   autostart: true,
   disable_keyboard: true,
@@ -44,9 +47,10 @@ emulator.add_listener("serial0-output-byte", (byte) => {
   text += ch;
   if (!saving && text.includes("automatic login") && /\$ $/.test(text)) {
     saving = true;
-    // Give the shell a moment to settle, then save.
+    // Give the shell a moment to settle, make sure the lab helper answers, then save.
     setTimeout(async () => {
       try {
+        await helperCheck();
         const state = await emulator.save_state();
         fs.writeFileSync(out, Buffer.from(state));
         console.log(`\nSaved ${out}: ${(state.byteLength / 1048576).toFixed(1)} MB after ${Math.round((Date.now() - started) / 1000)} s`);
@@ -60,3 +64,24 @@ emulator.add_listener("serial0-output-byte", (byte) => {
     }, 3000);
   }
 });
+
+// The lab helper must answer on ttyS1 before the machine is saved: send a small script and wait for its reply.
+function helperCheck() {
+  return new Promise((resolve, reject) => {
+    let got = "";
+    const t = setTimeout(() => reject(new Error("The lab helper did not answer on ttyS1. Got: " + JSON.stringify(got.slice(-300)))), 30000);
+    emulator.add_listener("serial1-output-byte", (b) => {
+      got += String.fromCharCode(b);
+      const m = /DONE ping (\d+) (\S*)\r?\n/.exec(got);
+      if (m) {
+        clearTimeout(t);
+        const out = Buffer.from(m[2], "base64").toString();
+        console.log(`\nLab helper answered: exit ${m[1]}, output ${JSON.stringify(out)}`);
+        if (m[1] !== "0" || !out.includes("uid=0")) reject(new Error("The lab helper did not run the script as root."));
+        else resolve();
+      }
+    });
+    const script = Buffer.from("id; echo ok").toString("base64");
+    emulator.serial_send_bytes(1, new TextEncoder().encode(`RUN ping 10 ${script}\n`));
+  });
+}

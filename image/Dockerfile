@@ -23,12 +23,16 @@ RUN adduser -D -s /bin/bash student \
 
 RUN sed -i 's/^tty[0-9].*$//' /etc/inittab \
  && echo 'ttyS0::respawn:/sbin/agetty --autologin student --noclear -L 115200 ttyS0 vt100' >> /etc/inittab \
+ && echo 'ttyS1::respawn:/usr/local/sbin/lab-helper' >> /etc/inittab \
  && echo 'opensprig-lab' > /etc/hostname \
  && echo 'hostname="opensprig-lab"' > /etc/conf.d/hostname \
  && rc-update add devfs sysinit && rc-update add procfs sysinit && rc-update add sysfs sysinit \
  && rc-update add hostname boot && rc-update add bootmisc boot
 
 COPY motd /etc/motd
+# The lab helper: runs the portal's check and setup scripts as root on the second serial port (see lab-helper.sh).
+COPY lab-helper.sh /usr/local/sbin/lab-helper
+RUN chmod 0755 /usr/local/sbin/lab-helper
 COPY bashrc /home/student/.bashrc
 # The console logs in with a login shell, which reads .bash_profile, not .bashrc.
 RUN printf '[ -f ~/.bashrc ] && . ~/.bashrc\n' > /home/student/.bash_profile
